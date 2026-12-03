@@ -2,7 +2,7 @@
 html, body, #app { inline-size: 100%; block-size: 100%; }
 body { margin: 0; min-inline-size: 0; background: #000; color: #fff;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-.shell { display: grid; grid-template-rows: auto minmax(0, 1fr); padding: 4vmin 5vmin; overflow: hidden; }
+.shell { display: grid; grid-template-rows: auto minmax(0, 1fr); padding: 4vmin 5vmin 6vmin; overflow: hidden; }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 2vmin; padding-block-end: 2vmin; }
 .brand { font-size: clamp(16px, 4.2vmin, 28px); font-weight: 700; letter-spacing: .02em; color: #d8e6ff; }
 .badge { font-size: clamp(14px, 3.6vmin, 24px); color: #9fd3ff; }
@@ -18,9 +18,9 @@ body { margin: 0; min-inline-size: 0; background: #000; color: #fff;
 .ask textarea { inline-size: 100%; resize: none; font: inherit; font-size: clamp(18px, 4.6vmin, 30px);
   color: #fff; background: #0c0f12; border: 2px solid #3d4a5a; border-radius: 3vmin; padding: 2.4vmin 3vmin; min-block-size: 0; }
 .ask textarea::placeholder { color: #8fa0b3; }
-.row { display: flex; gap: 2vmin; flex-wrap: wrap; }
-button { font: inherit; font-size: clamp(16px, 4.2vmin, 28px); font-weight: 600; color: #fff; background: #1b2430;
-  border: 2px solid #3d4a5a; border-radius: 999px; padding: 1.8vmin 3.6vmin; }
+.row { display: flex; gap: 1.6vmin; flex-wrap: wrap; }
+button { font: inherit; font-size: clamp(15px, 3.9vmin, 26px); font-weight: 600; color: #fff; background: #1b2430;
+  border: 2px solid #3d4a5a; border-radius: 999px; padding: 1.6vmin 3vmin; }
 #send { background: #1f3b5c; border-color: #4f86c2; }
 :where(button, a, input, textarea, .out, .item):focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
 .list { list-style: none; margin: 0; padding: 0; overflow-y: auto; min-block-size: 0; display: grid; gap: 2vmin; align-content: start; }
