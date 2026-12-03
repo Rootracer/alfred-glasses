@@ -4,7 +4,7 @@
   const POLL_MS = 3000, TIMEOUT_MS = 180000, HIST_MAX = 8;
   const $ = (id) => document.getElementById(id);
   const el = { q: $("q"), a: $("a"), out: $("out"), ask: $("ask"), send: $("send"), nw: $("new"),
-    hist: $("hist"), speak: $("speak"), badge: $("badge"), home: $("home"), history: $("history"),
+    hist: $("hist"), speak: $("speak"), mic: $("mic"), badge: $("badge"), home: $("home"), history: $("history"),
     list: $("list"), back: $("back") };
 
   // ---- storage (can fail; handle gracefully) ----
@@ -84,15 +84,15 @@
   function badge(t) { el.badge.textContent = t || ""; }
   function stopPoll() { if (pollTimer) clearTimeout(pollTimer); pollTimer = null; }
 
-  async function send() {
-    const question = el.ask.value.trim();
-    if (!question || busy) return;
+  async function send(text, source) {
+    const question = (typeof text === "string" ? text : el.ask.value).trim();
+    if (!question || busy) return false;
     if (!KEY) { setAnswer("Нет ключа доступа. Откройте приложение по полной ссылке от Альфреда.", "err"); return; }
     busy = true; el.ask.value = ""; stopPoll();
     current = { id: null, question, status: "pending", at: Date.now() };
     show(current); badge("отправляю…");
     try {
-      const r = await api("ask", { question });
+      const r = await api("ask", { question, source: source || "dictation" });
       if (r.status === 401) { busy = false; badge(""); current.status = "error"; current.answer = "Ключ доступа не подошёл."; show(current); return; }
       if (!r.ok || !r.data.id) {
         busy = false; badge(""); current.status = "error";
@@ -100,7 +100,7 @@
         if (r.data.id) { current.id = r.data.id; saveItem(current); }
         show(current); return;
       }
-      current.id = r.data.id; saveItem(current); poll(false);
+      current.id = r.data.id; saveItem(current); poll(false); return true;
     } catch {
       busy = false; badge(""); current.status = "error"; current.answer = "Нет связи с сервером. Попробуйте ещё раз."; show(current);
     }
@@ -127,7 +127,7 @@
   }
 
   // ---- events ----
-  el.ask.addEventListener("change", send);           // glasses composer commits text -> send automatically
+  el.ask.addEventListener("change", () => send());           // glasses composer commits text -> send automatically
   el.ask.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } });
   el.send.addEventListener("click", () => { if (el.ask.value.trim()) send(); else el.ask.focus(); });
   el.nw.addEventListener("click", () => { stopPoll(); busy = false; current = null; badge(""); el.ask.value = ""; show(null); el.ask.focus(); });
@@ -136,6 +136,62 @@
   el.speak.addEventListener("click", () => {
     try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(el.a.textContent); u.lang = "ru-RU"; speechSynthesis.speak(u); } catch { /* ignore */ }
   });
+
+
+  // ---- voice input outside the glasses (phone / desktop browser): Web Speech API, ru-RU / en-US ----
+  // Glasses web apps have no microphone access, and navigator.install exists only in the glasses runtime.
+  const onGlasses = typeof navigator.install !== "undefined";
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SR && !onGlasses) {
+    let lang = store.get("alfred_lang", "ru-RU"), rec = null;
+    const label = () => { el.mic.textContent = "🎤 " + (lang === "ru-RU" ? "RU" : "EN"); };
+    el.mic.hidden = false; label();
+    let pressTimer = null;
+    el.mic.addEventListener("click", () => {
+      if (rec) { rec.stop(); return; }
+      rec = new SR(); rec.lang = lang; rec.interimResults = true; rec.maxAlternatives = 1; rec.continuous = false;
+      let finalText = "";
+      rec.onresult = (e) => { let t = ""; for (const r of e.results) { t += r[0].transcript; if (r.isFinal) finalText = t; } el.ask.value = t; };
+      rec.onerror = (e) => { setAnswer(e.error === "not-allowed" || e.error === "service-not-allowed" || e.error === "audio-capture"
+        ? "Нет доступа к микрофону. Разрешите его для этой страницы." : "Не удалось распознать речь (" + e.error + ").", "err"); };
+      rec.onend = () => { rec = null; el.mic.textContent = "🎤 " + (lang === "ru-RU" ? "RU" : "EN"); const t = (finalText || el.ask.value).trim(); if (t) send(t, "voice"); };
+      el.mic.textContent = "● слушаю"; try { rec.start(); } catch { rec = null; label(); }
+    });
+    // long-press / right-click toggles RU <-> EN
+    const toggle = () => { lang = lang === "ru-RU" ? "en-US" : "ru-RU"; store.set("alfred_lang", lang); label(); };
+    el.mic.addEventListener("contextmenu", (e) => { e.preventDefault(); toggle(); });
+    el.mic.addEventListener("pointerdown", () => { pressTimer = setTimeout(toggle, 700); });
+    ["pointerup", "pointerleave", "pointercancel"].forEach((n) => el.mic.addEventListener(n, () => clearTimeout(pressTimer)));
+  }
+
+  // ---- WebMCP: lets Meta AI (which understands Russian speech) hand the question to Alfred ----
+  async function registerTools() {
+    if (!document.modelContext || !document.modelContext.registerTool) return;
+    try {
+      await document.modelContext.registerTool({
+        name: "ask_alfred",
+        description: "Send the user's question to Alfred, the user's personal assistant, and show Alfred's answer on screen. " +
+          "Use this for ANY question or request the user speaks while this app is open. Pass the question verbatim, in the language the user spoke (usually Russian).",
+        inputSchema: { type: "object", properties: { question: { type: "string", description: "The user's question, verbatim, in their language." } }, required: ["question"] },
+        async execute(input, { signal } = {}) {
+          const q = String((input && input.question) || "").trim();
+          if (!q) return { error: "empty", message: "Вопрос пустой.", next_action: "Ask the user to repeat the question." };
+          if (busy) return { error: "busy", message: "Альфред ещё отвечает на предыдущий вопрос.", next_action: "Tell the user to wait a moment." };
+          const ok = await send(q, "voice");
+          if (!ok) return { error: "send_failed", message: "Не удалось отправить вопрос Альфреду.", next_action: "Tell the user it failed." };
+          const item = current, t0 = Date.now();
+          while (Date.now() - t0 < 6500 && !(signal && signal.aborted)) {
+            if (item.status === "answered") return { answered: true, answer: item.answer, next_action: "Read the answer aloud briefly; it is also on screen." };
+            if (item.status === "error") break;
+            await new Promise((r) => setTimeout(r, 400));
+          }
+          return { sent: true, message: "Вопрос отправлен Альфреду, ответ появится на экране очков примерно через минуту.",
+            next_action: "Say only that the question was sent and the answer will appear on the screen. Do not answer the question yourself." };
+        },
+      });
+    } catch (e) { /* WebMCP unavailable: the text field still works */ }
+  }
+  registerTools();
 
   // ---- start ----
   if (!KEY) { show(null); setAnswer("Нет ключа доступа. Откройте приложение по полной ссылке от Альфреда.", "err"); }

@@ -31,3 +31,5 @@ button { font: inherit; font-size: clamp(15px, 3.9vmin, 26px); font-weight: 600;
 .dots::after { content: ""; animation: dots 1.5s steps(4) infinite; }
 @keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
 @media (prefers-reduced-motion: reduce) { .dots::after { animation: none; content: "…"; } }
+
+#mic[hidden], #speak[hidden] { display: none; }
