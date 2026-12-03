@@ -180,7 +180,7 @@
           const ok = await send(q, "voice");
           if (!ok) return { error: "send_failed", message: "Не удалось отправить вопрос Альфреду.", next_action: "Tell the user it failed." };
           const item = current, t0 = Date.now();
-          while (Date.now() - t0 < 6500 && !(signal && signal.aborted)) {
+          while (Date.now() - t0 < 4500 && !(signal && signal.aborted)) {
             if (item.status === "answered") return { answered: true, answer: item.answer, next_action: "Read the answer aloud briefly; it is also on screen." };
             if (item.status === "error") break;
             await new Promise((r) => setTimeout(r, 400));
