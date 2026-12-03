@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Альфред — задайте вопрос голосом и прочитайте ответ на экране очков">
+  <meta name="application-name" content="Альфред">
+  <meta name="mrbd-web-app-capable" content="yes">
+  <meta name="robots" content="noindex">
+  <title>Альфред</title>
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <main id="app" class="shell">
+    <header class="top">
+      <span class="brand">Альфред</span>
+      <span id="badge" class="badge" aria-live="polite"></span>
+    </header>
+
+    <!-- Home screen -->
+    <section id="home" class="screen">
+      <div id="out" class="out" tabindex="0" aria-live="polite" aria-label="Ответ">
+        <p id="q" class="q"></p>
+        <div id="a" class="a"></div>
+      </div>
+      <div class="ask">
+        <label for="ask" class="sr">Вопрос</label>
+        <textarea id="ask" rows="1" placeholder="🎤 Нажмите и скажите вопрос"></textarea>
+      </div>
+      <nav class="row" aria-label="Действия">
+        <button type="button" id="send">Спросить</button>
+        <button type="button" id="new">Новый вопрос</button>
+        <button type="button" id="hist">История</button>
+        <button type="button" id="speak" hidden>🔊</button>
+      </nav>
+    </section>
+
+    <!-- History screen -->
+    <section id="history" class="screen" hidden>
+      <h2 class="h2">Последние вопросы</h2>
+      <ul id="list" class="list"></ul>
+      <nav class="row"><button type="button" id="back">Назад</button></nav>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

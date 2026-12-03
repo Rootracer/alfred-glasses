@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "name": "Альфред",
+  "description": "Вопросы голосом и ответы ассистента на экране очков.",
+  "appearance": { "theme_color": "#3867D6", "icon": { "src": "../icon-mono.png", "type": "monochrome" } }
+}

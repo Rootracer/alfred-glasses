@@ -1,0 +1,33 @@
+* { box-sizing: border-box; }
+html, body, #app { inline-size: 100%; block-size: 100%; }
+body { margin: 0; min-inline-size: 0; background: #000; color: #fff;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.shell { display: grid; grid-template-rows: auto minmax(0, 1fr); padding: 4vmin 5vmin; overflow: hidden; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 2vmin; padding-block-end: 2vmin; }
+.brand { font-size: clamp(16px, 4.2vmin, 28px); font-weight: 700; letter-spacing: .02em; color: #d8e6ff; }
+.badge { font-size: clamp(14px, 3.6vmin, 24px); color: #9fd3ff; }
+.screen { display: grid; grid-template-rows: minmax(0, 1fr) auto auto; gap: 2.5vmin; min-block-size: 0; }
+.screen[hidden] { display: none; }
+#history.screen { grid-template-rows: auto minmax(0, 1fr) auto; }
+.out { min-block-size: 0; overflow-y: auto; padding: 3vmin 3.5vmin; border-radius: 3vmin;
+  background: #101418; border: 2px solid #2a3340; }
+.q { margin: 0 0 1.5vmin; font-size: clamp(14px, 3.6vmin, 24px); color: #a9b6c6; line-height: 1.3; }
+.a { font-size: clamp(20px, 5.6vmin, 38px); line-height: 1.35; font-weight: 500; white-space: pre-wrap; overflow-wrap: anywhere; }
+.a.muted { color: #c9d3de; }
+.a.err { color: #ffb4a8; }
+.ask textarea { inline-size: 100%; resize: none; font: inherit; font-size: clamp(18px, 4.6vmin, 30px);
+  color: #fff; background: #0c0f12; border: 2px solid #3d4a5a; border-radius: 3vmin; padding: 2.4vmin 3vmin; min-block-size: 0; }
+.ask textarea::placeholder { color: #8fa0b3; }
+.row { display: flex; gap: 2vmin; flex-wrap: wrap; }
+button { font: inherit; font-size: clamp(16px, 4.2vmin, 28px); font-weight: 600; color: #fff; background: #1b2430;
+  border: 2px solid #3d4a5a; border-radius: 999px; padding: 1.8vmin 3.6vmin; }
+#send { background: #1f3b5c; border-color: #4f86c2; }
+:where(button, a, input, textarea, .out, .item):focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
+.list { list-style: none; margin: 0; padding: 0; overflow-y: auto; min-block-size: 0; display: grid; gap: 2vmin; align-content: start; }
+.item { inline-size: 100%; text-align: start; border-radius: 3vmin; font-weight: 500; }
+.item small { display: block; color: #a9b6c6; font-weight: 400; font-size: .75em; margin-block-start: .6vmin; }
+.h2 { margin: 0; font-size: clamp(18px, 4.6vmin, 30px); }
+.sr { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.dots::after { content: ""; animation: dots 1.5s steps(4) infinite; }
+@keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+@media (prefers-reduced-motion: reduce) { .dots::after { animation: none; content: "…"; } }
